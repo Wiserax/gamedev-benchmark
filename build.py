@@ -127,7 +127,7 @@ class Svg:
 def vbars(title, better, bars, fmt, unit):
     """two-or-more vertical bars, value label on top. bars: [(label_lines, value, colour_key)]"""
     W, H, top, base = 230, 228, 34, 168
-    s = Svg(W, H, title, "; ".join(f"{' '.join(l)}: {fmt(v)} {unit}" for l, v, _ in bars))
+    s = Svg(W, H, title, "; ".join(f"{' '.join(l).strip()}: {fmt(v)} {unit}" for l, v, _ in bars))
     vmax = max(v for _, v, _ in bars)
     n = len(bars)
     slot = (W - 20) / n
