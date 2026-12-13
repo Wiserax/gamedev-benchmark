@@ -335,20 +335,27 @@ def build():
     base, full = dev["baseline"], dev.get("full_pass") or {}
     pend = '<span class="pending">being measured</span>'
 
-    def dev_row(label, sub, key, fmt_main, fmt_sub):
+    def dev_row(label, sub, key, fmt_main, fmt_sub, extra=None):
         bv, fv = base.get(key), full.get(key)
         if fv is None:
             return row(label, sub, [cell(pend, "full pass", None), cell(fmt_main(bv), fmt_sub(bv), None)])
-        return row(label, sub, [cell(fmt_main(fv), fmt_sub(fv), fv < bv, "bridge"),
-                                cell(fmt_main(bv), fmt_sub(bv), bv < fv, "other")])
+        fs, bs = fmt_sub(fv), fmt_sub(bv)
+        if extra and extra[0] == "nc":
+            fs += f" ({fint(full['tokens_non_cached'])} non-cached)"
+            bs += f" ({fint(base['tokens_non_cached'])} non-cached)"
+        fm = fmt_main(fv)
+        if extra and extra[0] == "*":
+            fm += "*"
+        return row(label, sub, [cell(fm, fs, fv < bv, "bridge"),
+                                cell(fmt_main(bv), bs, bv < fv, "other")])
 
     lat = dev["latency"]["commands"]
     pp = dev["partial_pass"]
     pp_pass = sum(r["result"] == "PASS" for r in pp["rows"])
     dv_rows = [
-        dev_row("Full test matrix pass", "Wall clock", "wall_s", lambda v: f"{v / 60:.1f} min", lambda v: f"{fint(v)} s"),
+        dev_row("Full test matrix pass", "Wall clock", "wall_s", lambda v: f"{v / 60:.1f} min", lambda v: f"{fint(v)} s", ("*", 1)),
         dev_row("Full test matrix pass", "Model calls", "model_calls", fint, lambda v: "calls"),
-        dev_row("Full test matrix pass", "Tokens", "tokens", lambda v: f"{v / 1e6:.1f} M", lambda v: f"{fint(v)}"),
+        dev_row("Full test matrix pass", "Tokens", "tokens", lambda v: f"{v / 1e6:.1f} M", lambda v: f"{fint(v)}", ("nc", 0)),
         dev_row("Full test matrix pass", "Screenshots read", "screenshots", fint, lambda v: "images"),
         row("Partial pass", "Rows done so far", [
             cell(f"{len(pp['rows'])} rows, {pp_pass} PASS", f"in about {pp['approx_wall_min']} min"),
@@ -430,7 +437,7 @@ def build():
              f'<div><span class="big">{base["wall_s"] / 60:.1f}</span><span class="unit">min wall clock</span><span class="s">{fint(base["wall_s"])} s</span></div>'
              f'<div><span class="big">{fint(base["model_calls"])}</span><span class="unit">model calls</span></div>'
              f'<div><span class="big">{fint(base["screenshots"])}</span><span class="unit">screenshots read</span></div>'
-             f'<div><span class="big">{base["tokens"] / 1e6:.1f} M</span><span class="unit">tokens</span><span class="s">{fint(base["tokens"])}</span></div>'
+             f'<div><span class="big">{base["tokens"] / 1e6:.1f} M</span><span class="unit">tokens</span><span class="s">{fint(base["tokens"])} <span style="white-space:nowrap">({fint(base["tokens_non_cached"])} non-cached)</span></span></div>'
              '</div>')
     card_base = card("Baseline: screenshots + taps, one full pass", stats,
                      f"{escape(base['description'])}. One pass, measured once.")
@@ -452,22 +459,28 @@ def build():
         def dv(lbl, key, f, unit):
             return vbars(lbl, "Lower is better", [(["Device", "Bridge"], full[key], "bridge"),
                                                   (["screenshots", "+ taps"], base[key], "other")], f, unit)
-        panels = [dv("Wall clock, min", "wall_s", lambda v: f"{v / 60:.1f}", "min"),
+        panels = [dv("Wall clock, min *", "wall_s", lambda v: f"{v / 60:.1f}", "min"),
                   dv("Model calls", "model_calls", fint, "calls"),
                   dv("Tokens, millions", "tokens", lambda v: f"{v / 1e6:.1f}", "M tokens")]
         if full.get("screenshots") is not None:
             panels.append(dv("Screenshots read", "screenshots", fint, "images"))
         compare = card("Full pass: Device Bridge vs screenshots + taps", '<div class="panels">' + "".join(panels) + "</div>",
-                       "One full pass of the same test matrix with each approach.")
+                       "Tokens: total; non-cached " + fint(full["tokens_non_cached"]) + " vs " + fint(base["tokens_non_cached"]) + ". "
+                       "")
+        compare += (f'<p class="note"><strong>* Device Bridge wall clock: {fint(full["wall_s"])} s end to end.</strong> '
+                    f'Includes about {fint(full["overhead_s"])} s lost to a tooling bug in the first run (the app-resume command failed on the emulator; three rows timed out and were re-run). '
+                    f'The {full["rows_run"]} executed rows sum to {fint(full["row_sum_s"])} s; that is not the pass time. '
+                    f'Rows: {base["rows"]} in the baseline, {full["rows_run"]} in the bridge pass (two added later, one a sound check).</p>')
         if full.get("rows"):
             rr = "".join(
                 f'<tr><th scope="row">{escape(r["id"])} {escape(r.get("label", ""))}</th>'
-                f'<td class="num{" win-o" if r.get("baseline_s") is not None and r.get("bridge_s") is not None and r["baseline_s"] < r["bridge_s"] else ""}">{r.get("baseline_s", "&mdash;")}</td>'
+                f'<td class="num{" win-o" if r.get("baseline_s") is not None and r.get("bridge_s") is not None and r["baseline_s"] < r["bridge_s"] else ""}">{r.get("baseline_s", "&mdash;")}{"&nbsp;&dagger;" if r.get("baseline_estimate") else ""}</td>'
                 f'<td class="num{" win-b" if r.get("baseline_s") is not None and r.get("bridge_s") is not None and r["bridge_s"] < r["baseline_s"] else ""}">{r.get("bridge_s", "&mdash;")}</td>'
-                f'<td>{escape(r.get("result", ""))}</td></tr>' for r in full["rows"])
+                f'<td>{escape(r.get("baseline_result", ""))}</td><td>{escape(r.get("result", ""))}</td></tr>' for r in full["rows"])
             compare += ('<div class="tablewrap"><table class="detail"><thead><tr><th scope="col">Row</th>'
                         '<th scope="col" class="num">Screenshots + taps, s</th><th scope="col" class="num">Device Bridge, s</th>'
-                        f'<th scope="col">Result</th></tr></thead><tbody>{rr}</tbody></table></div>')
+                        f'<th scope="col">Baseline result</th><th scope="col">Bridge result</th></tr></thead><tbody>{rr}</tbody></table></div>')
+            compare += ('<p class="note">&dagger; Estimate. A1, A2 baseline: shared subset. B5 to B7: re-runs after the bug. Unpaired rows omitted.</p>')
     else:
         compare = ('<p class="note"><strong>Full pass: being measured.</strong> The Device Bridge pass of the whole matrix '
                    '(wall clock, model calls, tokens, per-row times) is not finished. This page shows no total for it until '
@@ -525,7 +538,7 @@ unity-mcp has a create tool, the bridge compiles a C# snippet for it.</p></div>
 <p class="kicker">Gamedev Benchmark</p>
 <h1>What AI coding agents pay to work on a game</h1>
 <p class="lede">{lede}</p>
-<p class="meta">Editor runs: {escape(date)}. Device runs: December 2026. Highlighted tool: <a href="{REPO}">Agent-Unity Bridge</a> (open source).</p>
+<p class="meta">Editor runs: {escape(date)}. Device runs: December 12 to 13, 2026. Highlighted tool: <a href="{REPO}">Agent-Unity Bridge</a> (open source).</p>
 </header>
 
 <section id="results">
@@ -572,11 +585,11 @@ unity-mcp has a create tool, the bridge compiles a C# snippet for it.</p></div>
 <li>Android emulator, a multiplayer Unity mobile game, one reconnect test matrix (relaunch and menu return rows, in-match network drop rows).</li>
 <li>Baseline: one full pass by an agent using adb taps and screenshots; wall clock, model calls, screenshots and tokens from that session.</li>
 <li>Device Bridge latency: {dev["latency"]["calls_per_command"]} calls per command with the game at 60 fps; median and p95.</li>
-<li>Partial pass: per-row seconds from the first Device Bridge session. The full pass is being measured.</li>
+<li>Partial pass: per-row seconds from the first Device Bridge session. Full pass: totals measured from the two agent transcripts (wall clock, model calls, screenshots read, input, cached and output tokens).</li>
 <li>Data: <a href="data/device.json">data/device.json</a>; editor rows: <a href="https://github.com/Wiserax/gamedev-benchmark/tree/main/data/editor">data/editor</a>.</li>
 </ul></div></div>
 <h3>Limits</h3>
-<p>One machine and one project per part; an emulator, not a phone; one tokenizer that is not the one every model uses, so absolute counts differ while ratios should roughly hold; MCP clients that load tools lazily pay less fixed context; the device baseline is a single pass.</p>
+<p>One machine and one project per part; an emulator, not a phone; one tokenizer that is not the one every model uses, so absolute counts differ while ratios should roughly hold; MCP clients that load tools lazily pay less fixed context; the device comparison is a single pass of each approach on one emulator; the two passes covered different row counts ({base["rows"]} vs {full["rows_run"]}); the Device Bridge wall time includes about {fint(full["overhead_s"])} s lost to a tooling bug; per-row baseline seconds are estimates.</p>
 </section>
 
 <footer><p><a href="{REPO}">github.com/Wiserax/agent-unity-bridge</a> &middot; page source and data: <a href="https://github.com/Wiserax/gamedev-benchmark">gamedev-benchmark</a></p></footer>

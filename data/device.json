@@ -6,44 +6,211 @@
     "wall_s": 6967,
     "model_calls": 167,
     "screenshots": 67,
-    "tokens": 40835153
+    "tokens": 40835153,
+    "tokens_non_cached": 2512249,
+    "rows": 14,
+    "row_sum_s": 4001
   },
   "latency": {
     "label": "Device Bridge command round trip",
     "setting": "Android emulator, game running at 60 fps",
     "calls_per_command": 35,
     "commands": [
-      {"name": "ping", "median_ms": 9.25, "p95_ms": 12.25},
-      {"name": "state", "median_ms": 32.35, "p95_ms": 34.04},
-      {"name": "texts", "median_ms": 17.20, "p95_ms": 32.71},
-      {"name": "clickables", "median_ms": 16.74, "p95_ms": 19.31},
-      {"name": "tap", "median_ms": 20.06, "p95_ms": 30.10},
-      {"name": "wait(true)", "median_ms": 16.62, "p95_ms": 19.43},
-      {"name": "log", "median_ms": 16.58, "p95_ms": 18.72}
+      {
+        "name": "ping",
+        "median_ms": 9.25,
+        "p95_ms": 12.25
+      },
+      {
+        "name": "state",
+        "median_ms": 32.35,
+        "p95_ms": 34.04
+      },
+      {
+        "name": "texts",
+        "median_ms": 17.2,
+        "p95_ms": 32.71
+      },
+      {
+        "name": "clickables",
+        "median_ms": 16.74,
+        "p95_ms": 19.31
+      },
+      {
+        "name": "tap",
+        "median_ms": 20.06,
+        "p95_ms": 30.1
+      },
+      {
+        "name": "wait(true)",
+        "median_ms": 16.62,
+        "p95_ms": 19.43
+      },
+      {
+        "name": "log",
+        "median_ms": 16.58,
+        "p95_ms": 18.72
+      },
+      {
+        "name": "sounds",
+        "median_ms": 16.83,
+        "p95_ms": 21.71
+      }
     ]
   },
   "partial_pass": {
     "label": "Device Bridge, first partial pass",
     "approx_wall_min": 12,
     "rows": [
-      {"id": "A1", "label": "Relaunch mid-match, leave from the menu", "seconds": 134, "result": "PASS"},
-      {"id": "A2", "label": "Relaunch mid-match, return to the live match", "seconds": 17, "result": "PASS"},
-      {"id": "A3", "label": "Server stopped: menu clears by itself", "seconds": 99, "result": "PASS"},
-      {"id": "A4", "label": "Server stopped: leave, then repeated fast taps", "seconds": 75, "result": "PASS"},
-      {"id": "A5", "label": "Server stopped: try to return to the match", "seconds": 84, "result": "PASS"},
-      {"id": "A6", "label": "New match can be queued afterwards", "seconds": 0, "result": "PASS", "note": "covered by A1"},
-      {"id": "A7", "label": "Offline in the menu: leave, then back online", "seconds": 75, "result": "PASS"},
-      {"id": "A8", "label": "Leave through the in-match settings", "seconds": 6, "result": "PASS"},
-      {"id": "B3", "label": "Network drop during the result banner", "seconds": 135, "result": "PASS"}
+      {
+        "id": "A1",
+        "label": "Relaunch mid-match, leave from the menu",
+        "seconds": 134,
+        "result": "PASS"
+      },
+      {
+        "id": "A2",
+        "label": "Relaunch mid-match, return to the live match",
+        "seconds": 17,
+        "result": "PASS"
+      },
+      {
+        "id": "A3",
+        "label": "Server stopped: menu clears by itself",
+        "seconds": 99,
+        "result": "PASS"
+      },
+      {
+        "id": "A4",
+        "label": "Server stopped: leave, then repeated fast taps",
+        "seconds": 75,
+        "result": "PASS"
+      },
+      {
+        "id": "A5",
+        "label": "Server stopped: try to return to the match",
+        "seconds": 84,
+        "result": "PASS"
+      },
+      {
+        "id": "A6",
+        "label": "New match can be queued afterwards",
+        "seconds": 0,
+        "result": "PASS",
+        "note": "covered by A1"
+      },
+      {
+        "id": "A7",
+        "label": "Offline in the menu: leave, then back online",
+        "seconds": 75,
+        "result": "PASS"
+      },
+      {
+        "id": "A8",
+        "label": "Leave through the in-match settings",
+        "seconds": 6,
+        "result": "PASS"
+      },
+      {
+        "id": "B3",
+        "label": "Network drop during the result banner",
+        "seconds": 135,
+        "result": "PASS"
+      }
     ]
   },
   "full_pass": {
     "label": "Device Bridge, full pass of the matrix",
-    "wall_s": null,
-    "model_calls": null,
-    "screenshots": null,
-    "tokens": null,
-    "rows": [],
-    "_rows_format": "[{\"id\": \"A1\", \"label\": \"...\", \"baseline_s\": 0, \"bridge_s\": 0, \"result\": \"PASS\"}]"
+    "wall_s": 3032,
+    "model_calls": 40,
+    "screenshots": 34,
+    "tokens": 4586880,
+    "tokens_non_cached": 375290,
+    "rows_run": 16,
+    "overhead_s": 748,
+    "row_sum_s": 1340,
+    "rows": [
+      {
+        "id": "A1",
+        "label": "Relaunch mid-match, leave from the menu",
+        "baseline_s": 25,
+        "baseline_estimate": true,
+        "bridge_s": 142,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "A2",
+        "label": "Relaunch mid-match, return to the live match",
+        "baseline_s": 49,
+        "baseline_estimate": true,
+        "bridge_s": 22,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "B1",
+        "label": "Network drop in round 1 battle",
+        "baseline_s": 114,
+        "baseline_estimate": true,
+        "bridge_s": 133,
+        "baseline_result": "FAIL",
+        "result": "PASS"
+      },
+      {
+        "id": "B2",
+        "label": "Network drop in round 2 battle",
+        "baseline_s": 109,
+        "baseline_estimate": true,
+        "bridge_s": 69,
+        "baseline_result": "FAIL",
+        "result": "PASS"
+      },
+      {
+        "id": "B3",
+        "label": "Network drop during the result banner",
+        "baseline_s": 89,
+        "baseline_estimate": true,
+        "bridge_s": 89,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "B4",
+        "label": "Network drop in the shop, 10 s and 40 s",
+        "baseline_s": 227,
+        "baseline_estimate": true,
+        "bridge_s": 120,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "B5",
+        "label": "Return after a network drop in round 3",
+        "baseline_s": 77,
+        "baseline_estimate": true,
+        "bridge_s": 51.21,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "B6",
+        "label": "90 s in the home screen during round 4",
+        "baseline_s": 99,
+        "baseline_estimate": true,
+        "bridge_s": 158.32,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      },
+      {
+        "id": "B7",
+        "label": "Kill the app in round 1, then return",
+        "baseline_s": 66,
+        "baseline_estimate": true,
+        "bridge_s": 129,
+        "baseline_result": "PASS",
+        "result": "PASS"
+      }
+    ]
   }
 }
