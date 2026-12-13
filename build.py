@@ -135,7 +135,7 @@ def vbars(title, better, bars, fmt, unit):
     for i, (lines, v, key) in enumerate(bars):
         cx = 10 + slot * (i + 0.5)
         h = (base - top) * v / vmax
-        s.rect(cx - bw / 2, base - h, bw, h, COL[key], f"{' '.join(lines)}: {fmt(v)} {unit}")
+        s.rect(cx - bw / 2, base - h, bw, h, COL[key], f"{' '.join(lines).strip()}: {fmt(v)} {unit}")
         s.text(cx, base - h - 8, f"{fmt(v)}", "t", "middle", 15)
         for j, ln in enumerate(lines):
             s.text(cx, base + 22 + j * 18, ln, "t", "middle", 14)
