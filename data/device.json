@@ -1,0 +1,49 @@
+{
+  "_doc": "Device QA numbers. Android emulator, a multiplayer Unity mobile game, one reconnect test matrix. Edit this file, then run: python3 build.py. Leave a field null until it is measured: the page shows 'being measured' and draws no comparison for it.",
+  "baseline": {
+    "label": "screenshots + taps",
+    "description": "Agent drives the device with adb taps and reads screenshots; one full pass of the reconnect test matrix",
+    "wall_s": 6967,
+    "model_calls": 167,
+    "screenshots": 67,
+    "tokens": 40835153
+  },
+  "latency": {
+    "label": "Device Bridge command round trip",
+    "setting": "Android emulator, game running at 60 fps",
+    "calls_per_command": 35,
+    "commands": [
+      {"name": "ping", "median_ms": 9.25, "p95_ms": 12.25},
+      {"name": "state", "median_ms": 32.35, "p95_ms": 34.04},
+      {"name": "texts", "median_ms": 17.20, "p95_ms": 32.71},
+      {"name": "clickables", "median_ms": 16.74, "p95_ms": 19.31},
+      {"name": "tap", "median_ms": 20.06, "p95_ms": 30.10},
+      {"name": "wait(true)", "median_ms": 16.62, "p95_ms": 19.43},
+      {"name": "log", "median_ms": 16.58, "p95_ms": 18.72}
+    ]
+  },
+  "partial_pass": {
+    "label": "Device Bridge, first partial pass",
+    "approx_wall_min": 12,
+    "rows": [
+      {"id": "A1", "label": "Relaunch mid-match, leave from the menu", "seconds": 134, "result": "PASS"},
+      {"id": "A2", "label": "Relaunch mid-match, return to the live match", "seconds": 17, "result": "PASS"},
+      {"id": "A3", "label": "Server stopped: menu clears by itself", "seconds": 99, "result": "PASS"},
+      {"id": "A4", "label": "Server stopped: leave, then repeated fast taps", "seconds": 75, "result": "PASS"},
+      {"id": "A5", "label": "Server stopped: try to return to the match", "seconds": 84, "result": "PASS"},
+      {"id": "A6", "label": "New match can be queued afterwards", "seconds": 0, "result": "PASS", "note": "covered by A1"},
+      {"id": "A7", "label": "Offline in the menu: leave, then back online", "seconds": 75, "result": "PASS"},
+      {"id": "A8", "label": "Leave through the in-match settings", "seconds": 6, "result": "PASS"},
+      {"id": "B3", "label": "Network drop during the result banner", "seconds": 135, "result": "PASS"}
+    ]
+  },
+  "full_pass": {
+    "label": "Device Bridge, full pass of the matrix",
+    "wall_s": null,
+    "model_calls": null,
+    "screenshots": null,
+    "tokens": null,
+    "rows": [],
+    "_rows_format": "[{\"id\": \"A1\", \"label\": \"...\", \"baseline_s\": 0, \"bridge_s\": 0, \"result\": \"PASS\"}]"
+  }
+}
